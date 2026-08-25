@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kimodo Rigger — Local AI Character Studio</title>
+<style>
+:root{--bg:#07090d;--panel:#0d1118;--panel2:#111722;--line:#202a38;--text:#edf3fb;--muted:#7f8da0;--cyan:#6ee7ff;--green:#7dffb2;--red:#ff7088;--yellow:#ffd166}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{overflow:hidden}.app{height:100%;display:grid;grid-template-columns:360px 1fr;grid-template-rows:68px 1fr}
+header{grid-column:1/3;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(7,9,13,.88);backdrop-filter:blur(14px);z-index:3}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:34px;height:34px;border:1px solid #31556b;border-radius:10px;display:grid;place-items:center;color:var(--cyan);box-shadow:0 0 25px #6ee7ff18;font-weight:800}.brand b{letter-spacing:.08em}.brand span{color:var(--muted);font-size:11px;margin-left:7px}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:var(--yellow);box-shadow:0 0 12px currentColor}.dot.ok{background:var(--green)}
+aside{border-right:1px solid var(--line);background:var(--panel);padding:18px;overflow:auto}.section{margin-bottom:22px}.label{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:#647286;margin-bottom:9px}.card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px}
+.drop{border:1px dashed #304154;border-radius:13px;padding:24px 12px;text-align:center;cursor:pointer;background:#0a0f16}.drop:hover{border-color:#4b7086}.drop strong{display:block;margin-bottom:6px}.drop small{color:var(--muted);line-height:1.5}.drop input{display:none}
+button,textarea,input,select{font:inherit}button{border:1px solid var(--line);background:#151c27;color:var(--text);border-radius:10px;padding:10px 12px;cursor:pointer}button:hover{border-color:#486178;background:#192331}button.primary{background:linear-gradient(135deg,#123848,#102a36);border-color:#2c6a7e;color:#a9efff}button.green{background:linear-gradient(135deg,#123a2b,#10291f);border-color:#317657;color:#aaffcf}button:disabled{opacity:.4;cursor:not-allowed}
+textarea{width:100%;min-height:100px;resize:vertical;background:#090e15;border:1px solid var(--line);color:var(--text);border-radius:11px;padding:12px;outline:none}textarea:focus{border-color:#477489}
+.row{display:flex;gap:8px}.row>*{flex:1}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat{padding:10px;border:1px solid var(--line);border-radius:9px;background:#0b1017}.stat b{display:block;font-size:14px}.stat small{color:var(--muted);font-size:10px}
+select,input[type=number]{width:100%;background:#090e15;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px}
+#viewer{position:relative;min-width:0;min-height:0;background:radial-gradient(circle at 50% 35%,#16232d 0,#0b1016 34%,#07090d 75%)}canvas{display:block;width:100%;height:100%}
+.overlay{position:absolute;left:18px;top:18px;right:18px;display:flex;justify-content:space-between;pointer-events:none}.pill{pointer-events:auto;background:#080c12c9;border:1px solid var(--line);backdrop-filter:blur(10px);border-radius:999px;padding:7px 10px;color:var(--muted);font-size:11px}
+.empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.empty div{text-align:center;color:#596779}.empty b{display:block;color:#9eabbc;font-size:17px;margin-bottom:5px}
+.bottom{position:absolute;left:18px;right:18px;bottom:18px;background:#080c12d9;border:1px solid var(--line);border-radius:14px;padding:10px;backdrop-filter:blur(12px);display:flex;align-items:center;gap:12px}.timeline{height:4px;background:#202a38;border-radius:99px;flex:1;overflow:hidden}.timeline i{display:block;width:0;height:100%;background:var(--cyan)}.time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:11px;min-width:80px;text-align:right}
+#log{font-size:10px;line-height:1.5;color:#7f8da0;max-height:90px;overflow:auto;white-space:pre-wrap}.success{color:var(--green)!important}.error{color:var(--red)!important}
+.downloads{display:grid;gap:6px}.downloads a{display:block;text-decoration:none;color:#9ceeff;border:1px solid #29495a;background:#0a151c;border-radius:8px;padding:8px;font-size:11px}
+@media(max-width:850px){.app{grid-template-columns:1fr;grid-template-rows:60px 1fr}.app aside{position:absolute;z-index:5;top:60px;bottom:0;width:320px;transform:translateX(-100%);transition:.25s}.app aside.open{transform:none}header{grid-column:1}.menu{display:block!important} .brand span{display:none}}
+.menu{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">K</div><div><b>KIMODO RIGGER</b><span>LOCAL AI CHARACTER STUDIO</span></div></div>
+  <div class="status"><i class="dot" id="statusDot"></i><span id="statusText">Backend offline</span></div>
+  <button class="menu" id="menuBtn">☰</button>
+</header>
+
+<aside id="sidebar">
+  <div class="section">
+    <div class="label">01 / Character</div>
+    <div class="drop" id="drop">
+      <strong id="fileTitle">Drop GLB here</strong>
+      <small>or click to browse<br>Humanoid GLB recommended</small>
+      <input id="file" type="file" accept=".glb,model/gltf-binary">
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Rig analysis</div>
+    <div class="card">
+      <div class="meta">
+        <div class="stat"><b id="meshCount">—</b><small>Meshes</small></div>
+        <div class="stat"><b id="boneCount">—</b><small>Bones</small></div>
+        <div class="stat"><b id="height">—</b><small>Height</small></div>
+        <div class="stat"><b id="mapping">—</b><small>Mapping</small></div>
+      </div>
+      <div style="height:9px"></div>
+      <button class="green" style="width:100%" id="rigBtn" disabled>AUTO RIG / MAP</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">02 / Motion</div>
+    <div class="card">
+      <textarea id="prompt" placeholder="Example: Walk forward, stop, look to the left, then wave with the right hand."></textarea>
+      <div style="height:8px"></div>
+      <div class="row">
+        <div><div class="label">Duration</div><input id="duration" type="number" min="1" max="30" step=".5" value="5"></div>
+        <div><div class="label">Seed</div><input id="seed" type="number" value="42"></div>
+      </div>
+      <div style="height:9px"></div>
+      <button class="primary" style="width:100%" id="animateBtn" disabled>GENERATE + RETARGET</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">03 / Export</div>
+    <div class="downloads" id="downloads">
+      <div class="card" style="color:#657386;font-size:11px">Generated files will appear here.</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="label">Console</div>
+    <div class="card"><div id="log">Waiting for character…</div></div>
+  </div>
+</aside>
+
+<main id="viewer">
+  <div class="overlay"><div class="pill" id="viewerLabel">NO CHARACTER</div><div class="pill">LMB orbit · wheel zoom · RMB pan</div></div>
+  <div class="empty" id="empty"><div><b>YOUR CHARACTER LIVES HERE</b>Upload a GLB to begin</div></div>
+  <div class="bottom">
+    <button id="play" disabled>▶ Play</button>
+    <button id="stop" disabled>■</button>
+    <div class="timeline"><i id="progress"></i></div>
+    <div class="time" id="time">0.00 / 0.00s</div>
+  </div>
+</main>
+</div>
+
+<script type="importmap">
+{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+}}
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+
+const API = window.KIMODO_API || "/api";
+const $ = id => document.getElementById(id);
+const log = (msg, cls="") => { $("log").textContent = msg; $("log").className = cls; };
+
+let scene,camera,renderer,controls,clock,mixer,currentModel,currentURL,currentFile,animationClip;
+let backendOK=false;
+
+init3D();
+checkBackend();
+setInterval(checkBackend, 5000);
+
+function init3D(){
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x07090d);
+  camera = new THREE.PerspectiveCamera(45,1,.01,1000);
+  camera.position.set(2.6,1.7,3.2);
+  renderer = new THREE.WebGLRenderer({antialias:true,alpha:false});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  $("viewer").appendChild(renderer.domElement);
+  controls = new OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.target.set(0,1,0);
+  scene.add(new THREE.HemisphereLight(0xbad8ff,0x11131a,2.2));
+  const key=new THREE.DirectionalLight(0xffffff,3); key.position.set(3,5,4); scene.add(key);
+  const rim=new THREE.DirectionalLight(0x55cfff,2); rim.position.set(-4,3,-3); scene.add(rim);
+  const grid=new THREE.GridHelper(10,20,0x20303c,0x111923); scene.add(grid);
+  clock=new THREE.Clock();
+  resize();
+  addEventListener("resize",resize);
+  animate();
+}
+function resize(){const el=$("viewer");camera.aspect=el.clientWidth/el.clientHeight;camera.updateProjectionMatrix();renderer.setSize(el.clientWidth,el.clientHeight,false)}
+function animate(){requestAnimationFrame(animate);const dt=clock.getDelta();if(mixer)mixer.update(dt);controls.update();renderer.render(scene,camera);updateTime()}
+function updateTime(){
+  if(!mixer||!animationClip)return;
+  const t=Math.min(animationClip.duration, mixer.time||0);
+  $("time").textContent=`${t.toFixed(2)} / ${animationClip.duration.toFixed(2)}s`;
+  $("progress").style.width=(t/animationClip.duration*100)+"%";
+}
+async function checkBackend(){
+  try{
+    const r=await fetch(API+"/health",{cache:"no-store"});
+    if(!r.ok)throw 0;
+    backendOK=true;$("statusDot").classList.add("ok");$("statusText").textContent="Kimodo backend ready";
+  }catch(e){
+    backendOK=false;$("statusDot").classList.remove("ok");$("statusText").textContent="Backend offline";
+  }
+}
+
+$("drop").onclick=()=> $("file").click();
+$("file").onchange=e=>e.target.files[0]&&loadGLB(e.target.files[0]);
+$("drop").ondragover=e=>{e.preventDefault();$("drop").style.borderColor="#6ee7ff"};
+$("drop").ondragleave=()=>$("drop").style.borderColor="";
+$("drop").ondrop=e=>{e.preventDefault();$("drop").style.borderColor="";const f=e.dataTransfer.files[0];if(f)loadGLB(f)};
+$("menuBtn").onclick=()=> $("sidebar").classList.toggle("open");
+
+async function loadGLB(file){
+  if(!file.name.toLowerCase().endsWith(".glb"))return alert("Please upload a GLB file.");
+  currentFile=file; currentURL=URL.createObjectURL(file);
+  log("Loading "+file.name+"…");
+  const loader=new GLTFLoader();
+  loader.load(currentURL,gltf=>{
+    if(currentModel)scene.remove(currentModel);
+    currentModel=gltf.scene;
+    scene.add(currentModel);
+    fitModel(currentModel);
+    const meshes=[],bones=[];
+    currentModel.traverse(o=>{if(o.isMesh)meshes.push(o);if(o.isBone)bones.push(o)});
+    $("meshCount").textContent=meshes.length;
+    $("boneCount").textContent=bones.length;
+    const box=new THREE.Box3().setFromObject(currentModel), size=box.getSize(new THREE.Vector3());
+    $("height").textContent=size.y.toFixed(2)+"m";
+    $("mapping").textContent=bones.length?"existing rig":"mesh only";
+    $("fileTitle").textContent=file.name;
+    $("viewerLabel").textContent=file.name;
+    $("empty").style.display="none";
+    $("rigBtn").disabled=false;
+    $("animateBtn").disabled=!bones.length;
+    $("play").disabled=true;$("stop").disabled=true;
+    log(`Loaded.\nMeshes: ${meshes.length}\nBones: ${bones.length}\nReady for rig analysis.`,"success");
+  },undefined,e=>log("GLB load failed: "+e.message,"error"));
+}
+function fitModel(obj){
+  const box=new THREE.Box3().setFromObject(obj), size=box.getSize(new THREE.Vector3()), center=box.getCenter(new THREE.Vector3());
+  obj.position.sub(center);
+  obj.position.y += size.y/2;
+  const max=Math.max(size.x,size.y,size.z);
+  camera.position.set(max*1.7,max*0.95,max*1.7);
+  controls.target.set(0,max*.5,0);controls.update();
+}
+
+$("rigBtn").onclick=async()=>{
+  if(!currentFile)return;
+  $("rigBtn").disabled=true;log("Uploading character for skeleton analysis…");
+  try{
+    const fd=new FormData();fd.append("file",currentFile);
+    const r=await fetch(API+"/rig",{method:"POST",body:fd});
+    if(!r.ok)throw new Error(await r.text());
+    const data=await r.json();
+    $("mapping").textContent=data.mapping?.mapped!=null?`${data.mapping.mapped}/${data.mapping.total}`:"ready";
+    log(`Rig analysis complete.\n${JSON.stringify(data,null,2)}`,"success");
+    $("animateBtn").disabled=false;
+    if(data.file)showDownload(data.file,"RIGGED GLB");
+  }catch(e){log("Rig failed: "+e.message,"error")}
+  finally{$("rigBtn").disabled=false}
+};
+
+$("animateBtn").onclick=async()=>{
+  if(!currentFile)return;
+  const prompt=$("prompt").value.trim();
+  if(!prompt)return alert("Enter a motion prompt.");
+  $("animateBtn").disabled=true;log("Generating Kimodo motion locally…\nThis may take a while on first run.");
+  try{
+    const fd=new FormData();
+    fd.append("file",currentFile);
+    fd.append("prompt",prompt);
+    fd.append("duration",$("duration").value);
+    fd.append("seed",$("seed").value);
+    const r=await fetch(API+"/animate",{method:"POST",body:fd});
+    if(!r.ok)throw new Error(await r.text());
+    const data=await r.json();
+    log(`Motion generated and retargeted.\nMapped bones: ${data.mapping?.mapped??"—"}/${data.mapping?.total??"—"}`,"success");
+    if(data.animated_glb){showDownload(data.animated_glb,"ANIMATED GLB");await loadResult(data.animated_glb)}
+    if(data.bvh)showDownload(data.bvh,"SOMA BVH");
+    if(data.npz)showDownload(data.npz,"KIMODO NPZ");
+  }catch(e){log("Animation failed: "+e.message,"error")}
+  finally{$("animateBtn").disabled=false}
+};
+
+async function loadResult(url){
+  const real=url.startsWith("http")?url:API+url;
+  const loader=new GLTFLoader();
+  loader.load(real,gltf=>{
+    if(currentModel)scene.remove(currentModel);
+    currentModel=gltf.scene;scene.add(currentModel);fitModel(currentModel);
+    mixer=gltf.animations.length?new THREE.AnimationMixer(currentModel):null;
+    animationClip=gltf.animations.length?gltf.animations[0]:null;
+    $("play").disabled=!mixer;$("stop").disabled=!mixer;
+    $("viewerLabel").textContent="ANIMATED CHARACTER";
+    log(`Animated GLB loaded.\nClips: ${gltf.animations.length}\n${gltf.animations.map(x=>x.name||"Unnamed").join(", ")}`,"success");
+  },undefined,e=>log("Preview failed: "+e.message,"error"));
+}
+function showDownload(url,label){
+  const a=document.createElement("a");
+  a.href=url.startsWith("http")?url:API+url;a.target="_blank";a.textContent="↓ "+label;
+  $("downloads").prepend(a);
+}
+$("play").onclick=()=>{if(mixer){mixer.reset();mixer.play()}};
+$("stop").onclick=()=>{if(mixer)mixer.stop()};
+
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&mixer){e.preventDefault();mixer.paused=!mixer.paused}});
+</script>
+</body>
+</html>
