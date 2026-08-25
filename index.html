@@ -105,6 +105,15 @@ select,input[type=number]{width:100%;background:#090e15;color:var(--text);border
 }}
 </script>
 
+<!-- TAMBAHAN: KONFIGURASI API BACKEND -->
+<script>
+  // PENTING: Jika Anda mengakses ini dari HP, ganti "localhost" dengan IP LAN komputer Anda
+  // Contoh: window.KIMODO_API = "http://192.168.1.15:8000/api";
+  // Pastikan portnya (contoh: 8000) sesuai dengan port backend API Anda berjalan.
+  window.KIMODO_API = "http://localhost:8000/api";
+</script>
+<!-- AKHIR TAMBAHAN -->
+
 <script type="module">
 import * as THREE from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
